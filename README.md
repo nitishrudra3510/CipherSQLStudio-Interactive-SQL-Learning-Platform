@@ -1,258 +1,78 @@
 # CipherSQLStudio
 
-A comprehensive SQL learning platform that helps students practice SQL queries in a safe, guided environment with AI-powered hints.
+Practise SQL in the browser. Pick an assignment, write a query, see the result straight away, and ask for a hint when you're stuck. Hints explain the idea without giving the answer.
 
-## Features
+![A JOIN assignment with the query, a hint, and the sample tables](docs/images/query-and-hint.png)
 
-- 📚 **Assignment Management**: Browse and select SQL assignments with varying difficulty levels
-- 🔒 **Secure Query Execution**: Only SELECT queries are allowed, preventing data modification
-- 💡 **AI-Powered Hints**: Get guided hints without revealing complete solutions
-- 🗄️ **Workspace Isolation**: Each user gets their own PostgreSQL schema for safe practice
-- 📊 **Real-time Results**: Execute queries and see results instantly
-- 🎨 **Modern UI**: Beautiful, responsive interface built with React and SCSS
+## What it does
 
-## Tech Stack
+- **Five assignments**, from a basic SELECT to JOINs, totals, and harder filters.
+- **Real results:** each query runs on a PostgreSQL database with sample tables.
+- **Hints:** written by the OpenAI API when a key is set, or taken from built-in hints when it isn't.
+- **Only SELECT queries:** commands that change data, such as INSERT and DROP, are blocked.
 
-### Backend
-- **Node.js** with Express.js
-- **PostgreSQL** for query execution
-- **MongoDB** for assignment storage
-- **OpenAI API** for hint generation
+![List of SQL assignments by difficulty](docs/images/assignments.png)
 
-### Frontend
-- **React** with React Router
-- **Vite** for fast development
-- **SCSS** for styling
-- **Axios** for API calls
+## How it works
 
-## Project Structure
+| Part | Job |
+| --- | --- |
+| React and Vite | The pages you see |
+| Node.js and Express | Checks the query and runs it |
+| PostgreSQL | Sample tables and query results |
+| MongoDB | Assignments |
+| OpenAI API (optional) | Hints |
 
-```
-CipherSQLStudio/
-│
-├── backend/
-│   ├── src/
-│   │   ├── controllers/     # Request handlers
-│   │   ├── routes/          # API routes
-│   │   ├── services/        # Business logic (DB, LLM)
-│   │   ├── utils/           # Utilities (SQL validation, schema management)
-│   │   ├── app.js           # Express app configuration
-│   │   └── server.js        # Server entry point
-│   ├── .env.example         # Environment variables template
-│   └── package.json
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/      # React components
-│   │   ├── pages/           # Page components
-│   │   ├── styles/          # SCSS stylesheets
-│   │   ├── App.jsx          # Main app component
-│   │   └── main.jsx         # Entry point
-│   ├── index.html
-│   ├── vite.config.js
-│   └── package.json
-│
-└── README.md
-```
+## Run it on your computer
 
-## Setup Instructions
+You need Node.js 18 or newer, PostgreSQL, and MongoDB.
 
-### Prerequisites
+1. Create the database:
 
-- Node.js (v18 or higher)
-- PostgreSQL (v12 or higher)
-- MongoDB (or MongoDB Atlas account)
-- OpenAI API key
+   ```bash
+   createdb ciphersql
+   ```
 
-### Backend Setup
+2. Create `backend/.env`. Use port 5001, because the frontend looks for the backend there:
 
-1. Navigate to the backend directory:
-```bash
-cd backend
-```
+   ```bash
+   PORT=5001
+   MONGO_URI=mongodb://localhost:27017
+   POSTGRES_URL=postgresql://user:password@localhost:5432/ciphersql
+   OPENAI_API_KEY=your_openai_api_key_here
+   ```
 
-2. Install dependencies:
-```bash
-npm install
-```
+   Leave the last line as it is to use the built-in hints.
 
-3. Create a `.env` file (copy from `.env.example`):
-```bash
-PORT=5000
-MONGO_URI=mongodb+srv://<your_mongo_url>
-POSTGRES_URL=postgresql://user:password@localhost:5432/ciphersql
-OPENAI_API_KEY=your_api_key_here
-```
+3. Install the backend, add the assignments, and start it. `populate-db.js` replaces any assignments already in the database.
 
-4. Update the `.env` file with your actual credentials:
-   - **MONGO_URI**: Your MongoDB connection string
-   - **POSTGRES_URL**: Your PostgreSQL connection string
-   - **OPENAI_API_KEY**: Your OpenAI API key
+   ```bash
+   cd backend
+   npm install
+   node populate-db.js
+   npm start
+   ```
 
-5. Start the backend server:
-```bash
-npm start
-# or for development with auto-reload:
-npm run dev
-```
+4. In a second terminal, start the frontend and open <http://localhost:3000>:
 
-The backend will run on `http://localhost:5000`
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-### Frontend Setup
+## API
 
-1. Navigate to the frontend directory:
-```bash
-cd frontend
-```
+| Method | Route | What it does |
+| --- | --- | --- |
+| GET | `/api/assignments` | List assignments |
+| GET | `/api/assignments/:id` | Get one assignment |
+| POST | `/api/assignments/initialize` | Set up the sample tables |
+| POST | `/api/query/execute` | Run a SELECT query |
+| POST | `/api/hint/generate` | Get a hint |
 
-2. Install dependencies:
-```bash
-npm install
-```
+## Current limits
 
-3. Start the development server:
-```bash
-npm run dev
-```
-
-The frontend will run on `http://localhost:3000`
-
-### Database Setup
-
-#### PostgreSQL
-
-1. Create a database named `ciphersql`:
-```sql
-CREATE DATABASE ciphersql;
-```
-
-2. The application will automatically create workspace schemas for users when they start assignments.
-
-#### MongoDB
-
-1. Create a database named `ciphersqlstudio`
-2. Create a collection named `assignments`
-3. Insert sample assignment documents with the following structure:
-
-```json
-{
-  "_id": "assignment1",
-  "title": "Basic SELECT Queries",
-  "difficulty": "easy",
-  "description": "Learn the fundamentals of SELECT statements",
-  "question": "Write a query to select all columns from the 'users' table",
-  "sampleTables": [
-    {
-      "name": "users",
-      "schema": "id INTEGER PRIMARY KEY, name VARCHAR(100), email VARCHAR(100)",
-      "sampleData": [
-        { "id": 1, "name": "John Doe", "email": "john@example.com" },
-        { "id": 2, "name": "Jane Smith", "email": "jane@example.com" }
-      ]
-    }
-  ]
-}
-```
-
-## API Endpoints
-
-### Assignments
-
-- `GET /api/assignments` - Get all assignments
-- `GET /api/assignments/:id` - Get assignment by ID
-- `POST /api/assignments/initialize` - Initialize workspace for an assignment
-
-### Query Execution
-
-- `POST /api/query/execute` - Execute SQL query
-  ```json
-  {
-    "sql": "SELECT * FROM users"
-  }
-  ```
-
-### Hints
-
-- `POST /api/hint/generate` - Generate hint for SQL query
-  ```json
-  {
-    "assignmentId": "assignment1",
-    "userSQL": "SELECT * FROM users"
-  }
-  ```
-
-## Security Features
-
-- **SQL Validation**: Only SELECT queries are allowed
-- **Blocked Commands**: INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, CREATE are blocked
-- **Workspace Isolation**: Each user gets their own PostgreSQL schema
-- **Input Sanitization**: SQL queries are sanitized before execution
-
-## Data Flow
-
-```
-User
-  ↓
-React Frontend
-  ↓
-Express Backend
-  ↓
-PostgreSQL (Query Execution) / MongoDB (Assignment Data) / OpenAI (Hints)
-  ↓
-Result Returned to Frontend
-```
-
-## Development
-
-### Backend Development
-
-- Use `npm run dev` for development with nodemon (auto-reload)
-- Check console logs for connection status and errors
-
-### Frontend Development
-
-- Use `npm run dev` for development with Vite (hot module replacement)
-- The frontend proxies API requests to `http://localhost:5000`
-
-## Production Build
-
-### Frontend
-
-```bash
-cd frontend
-npm run build
-```
-
-The build output will be in the `dist` directory.
-
-## Environment Variables
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `PORT` | Backend server port | No (default: 5000) |
-| `MONGO_URI` | MongoDB connection string | Yes |
-| `POSTGRES_URL` | PostgreSQL connection string | Yes |
-| `OPENAI_API_KEY` | OpenAI API key for hints | Yes |
-
-## Troubleshooting
-
-### Backend Issues
-
-- **PostgreSQL connection failed**: Check your `POSTGRES_URL` and ensure PostgreSQL is running
-- **MongoDB connection failed**: Verify your `MONGO_URI` and network connectivity
-- **OpenAI API errors**: Check your API key and account balance
-
-### Frontend Issues
-
-- **API requests failing**: Ensure the backend is running on port 5000
-- **CORS errors**: Check that CORS is enabled in the backend (it should be by default)
-
-## License
-
-ISC
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-# CipherSQLStudio-Interactive-SQL-Learning-Platform
+- **There is no sign-in, so everyone shares one workspace.** The backend can keep a separate workspace for each user, but the frontend doesn't send a user yet.
+- **Use it locally only.** Blocking words like DROP is a first layer of safety. A public version also needs a read-only database user and a time limit on queries.
+- There are no automated tests yet.
