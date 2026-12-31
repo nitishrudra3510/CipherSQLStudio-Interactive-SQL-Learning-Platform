@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { colors, spacing, shadows, borderRadius, commonStyles } from '../styles';
 
 const SQLExecutor = ({ onResult, assignmentId, onSQLChange }) => {
@@ -17,7 +17,7 @@ const SQLExecutor = ({ onResult, assignmentId, onSQLChange }) => {
     setError(null);
 
     try {
-      const response = await axios.post('/api/query/execute', {
+      const response = await api.post('/api/query/execute', {
         sql: sql.trim()
       });
 

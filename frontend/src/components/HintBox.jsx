@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { colors, spacing, borderRadius, commonStyles } from '../styles';
 
 const HintBox = ({ assignmentId, userSQL }) => {
@@ -18,7 +18,7 @@ const HintBox = ({ assignmentId, userSQL }) => {
     setHint(null);
 
     try {
-      const response = await axios.post('/api/hint/generate', {
+      const response = await api.post('/api/hint/generate', {
         assignmentId,
         userSQL: userSQL || ''
       });

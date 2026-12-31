@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import SQLExecutor from '../components/SQLExecutor';
 import ResultTable from '../components/ResultTable';
 import HintBox from '../components/HintBox';
@@ -32,7 +32,7 @@ const Assignment = () => {
   const fetchAssignment = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`/api/assignments/${id}`);
+      const response = await api.get(`/api/assignments/${id}`);
       if (response.data.success) {
         setAssignment(response.data.data);
         setError(null);
@@ -50,7 +50,7 @@ const Assignment = () => {
 
   const initializeWorkspace = async (assignmentData) => {
     try {
-      await axios.post('/api/assignments/initialize', {
+      await api.post('/api/assignments/initialize', {
         assignmentId: id
       });
       setInitialized(true);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import AssignmentCard from '../components/AssignmentCard';
 import { colors, spacing, typography, commonStyles } from '../styles';
 
@@ -15,7 +15,7 @@ const Home = () => {
   const fetchAssignments = async () => {
     try {
       setLoading(true);
-      const response = await axios.get('/api/assignments');
+      const response = await api.get('/api/assignments');
       if (response.data.success) {
         setAssignments(response.data.data);
         setError(null);

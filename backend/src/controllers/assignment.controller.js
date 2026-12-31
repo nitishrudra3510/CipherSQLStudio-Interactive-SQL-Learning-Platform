@@ -45,7 +45,7 @@ export const getAssignmentController = async (req, res) => {
 export const initializeAssignmentController = async (req, res) => {
   try {
     const { assignmentId } = req.body;
-    const userId = req.userId || req.headers['user-id'] || 'default';
+    const { userId } = req;
 
     if (!assignmentId) {
       return res.status(400).json({

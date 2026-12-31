@@ -4,7 +4,7 @@ import { executeQuery } from '../services/postgres.service.js';
 export const executeQueryController = async (req, res) => {
   try {
     const { sql } = req.body;
-    const userId = req.userId || req.headers['user-id'] || 'default';
+    const { userId } = req;
 
     if (!sql || typeof sql !== 'string') {
       return res.status(400).json({
